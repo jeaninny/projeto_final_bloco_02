@@ -1,8 +1,9 @@
 import { Transform, TransformFnParams } from "class-transformer";
 import { IsInt, IsNotEmpty, IsNumber, IsPositive, Length, Min } from "class-validator";
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Categoria } from "../../categoria/entities/categoria.entity";
 import { NumericTransformer } from "../../util/numeristransformer";
+import { Fornecedor } from "../../fornecedor/entities/fornecedor.entity";
 
 @Entity({ name: "tb_produtos" }) // CREATE TABLE tb_produtos;
 export class Produto {
@@ -19,7 +20,7 @@ export class Produto {
     @IsNumber({ maxDecimalPlaces: 2 })
     @IsNotEmpty({ message: "O Preço é Obrigatório" }) //Força digitação
     @IsPositive()
-    @Column({ type: "decimal", precision: 10, scale: 2, transformer: new NumericTransformer() })
+    @Column({ nullable: false, type: "decimal", precision: 10, scale: 2, transformer: new NumericTransformer() })
     preco: number;
 
     @Transform(({ value }: TransformFnParams) => value?.trim()) //Remover espaços em branco I/F
@@ -42,4 +43,10 @@ export class Produto {
     })
     categoria: Categoria; // Chave estrangeira
 
+    @JoinTable()
+    @ManyToMany(() => Fornecedor, (fornecedor) => fornecedor.produtos, {
+        onDelete: "CASCADE"
+    })
+    fornecedores: Fornecedor[]; // Chave estrangeira
+    
 }

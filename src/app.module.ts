@@ -4,6 +4,8 @@ import { Categoria } from './categoria/entities/categoria.entity';
 import { CategoriaModule } from './categoria/categoria.module';
 import { ProdutoModule } from './produto/produto.module';
 import { Produto } from './produto/entities/produto.entity';
+import { FornecedorModule } from './fornecedor/fornecedor.module';
+import { Fornecedor } from './fornecedor/entities/fornecedor.entity';
 
 @Module({
   imports: [
@@ -14,12 +16,13 @@ import { Produto } from './produto/entities/produto.entity';
       username: 'root',
       password: 'root',
       database: 'db_farmacia',
-      entities: [Categoria, Produto],
+      entities: [Categoria, Produto, Fornecedor],
       synchronize: true,
       logging: false,
     }),
     CategoriaModule,
-    ProdutoModule
+    ProdutoModule,
+    FornecedorModule
   ],
   controllers: [],
   providers: [],

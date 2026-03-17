@@ -18,7 +18,7 @@ export class Categoria {
     @Transform(({ value }: TransformFnParams) => value?.trim()) // Remover espaços em branco I/F
     @IsNotEmpty({ message: "A Descrição é Obrigatória" }) // Forçar digitação
     @Length(2, 255, { message: "A Descrição deve ter entre 2 e 255 caracteres" })
-    @Column({ length: 255, nullable: false }) //VARCHAR(100) NOT NULL
+    @Column({ length: 255, nullable: false }) //VARCHAR(255) NOT NULL
     descricao: string;
 
     @OneToMany(() => Produto, (produto) => produto.categoria)

@@ -1,8 +1,9 @@
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Produto } from "../entities/produto.entity";
-import { DeleteResult, ILike, LessThan, LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
+import { DeleteResult, Equal, ILike, LessThan, LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
 import { CategoriaService } from "../../categoria/services/categoria.service";
+import { FornecedorService } from "../../fornecedor/services/fornecedor.service";
 
 @Injectable()
 export class ProdutoService {
@@ -10,7 +11,8 @@ export class ProdutoService {
     constructor(
         @InjectRepository(Produto)
         private produtoRepository: Repository<Produto>,
-        private readonly categoriaService: CategoriaService
+        private readonly categoriaService: CategoriaService,
+        private readonly fornecedorService: FornecedorService
     ) { }
 
     async findAll(): Promise<Produto[]> {
@@ -18,7 +20,8 @@ export class ProdutoService {
 
         return this.produtoRepository.find({
             relations: {
-                categoria: true
+                categoria: true,
+                fornecedores: true
             }
         });
     }
@@ -31,7 +34,8 @@ export class ProdutoService {
                 id,
             },
             relations: {
-                categoria: true
+                categoria: true,
+                fornecedores: true
             }
         })
         if (!produto) {
@@ -48,12 +52,32 @@ export class ProdutoService {
                 nome: ILike(`%${nome}%`),
             },
             relations: {
-                categoria: true
+                categoria: true,
+                fornecedores: true
             }
         })
     }
 
-    // CONSULTA EXTRA 1: Produtos fora da validade
+    // CONSULTA EXTRA 1: Produtos fora do estoque
+
+    async findAllOutOfStock(): Promise<Produto[]> {
+        // SELECT * FROM tb_produtos WHERE estoque = 0
+
+        return this.produtoRepository.find({
+            where: {
+                estoque: Equal(0),
+            },
+            relations: {
+                categoria: true,
+                fornecedores: true
+            },
+            order: {
+                nome: "ASC", // Ordena por nome
+            }
+        })
+    }
+
+    // CONSULTA EXTRA 2: Produtos fora da validade
 
     async findAllExpiredProducts(): Promise<Produto[]> {
         // SELECT * FROM tb_produtos WHERE data_validade < data_atual
@@ -62,13 +86,18 @@ export class ProdutoService {
             where: {
                 data_validade: LessThan(new Date()),
             },
+            relations: {
+                categoria: true,
+                fornecedores: true
+            },
             order: {
                 data_validade: "ASC", // Ordena pelos produtos vencidos há mais tempo
             }
         })
     }
 
-    // CONSULTA EXTRA 2: Produtos acima ou igual a determinado preço
+
+    // CONSULTA EXTRA 3: Produtos acima ou igual a determinado preço
 
     async findAllByPrecoMin(preco: number): Promise<Produto[]> {
         // SELECT * FROM tb_produtos WHERE preco >= ?
@@ -77,19 +106,27 @@ export class ProdutoService {
             where: {
                 preco: MoreThanOrEqual(preco),
             },
+            relations: {
+                categoria: true,
+                fornecedores: true
+            },
             order: {
                 preco: "ASC", // Ordena em ordem crescente de preco
             }
         })
     }
 
-    // CONSULTA EXTRA 3: Produtos abaixo ou igual a determinado preço
+    // CONSULTA EXTRA 4: Produtos abaixo ou igual a determinado preço
 
     async findAllByPrecoMax(preco: number): Promise<Produto[]> {
         // SELECT * FROM tb_produtos WHERE preco <= ?
         return this.produtoRepository.find({
             where: {
                 preco: LessThanOrEqual(preco),
+            },
+            relations: {
+                categoria: true,
+                fornecedores: true
             },
             order: {
                 preco: "DESC", // Ordena em ordem decrescente de preco
@@ -104,7 +141,16 @@ export class ProdutoService {
             await this.categoriaService.findById(produto.categoria.id);
         }
 
-        // INSERT INTO tb_produtos (nome, preco, foto, estoque, data_validade, categoriaId?) VALUES (?, ?, ?, ?, ?, ?);
+        // Checa o fornecedor do produto e se o fornecedor existe
+        if (produto.fornecedores?.length > 0) {
+            produto.fornecedores = await Promise.all(
+                produto.fornecedores.map(fornecedor => this.fornecedorService.findById(fornecedor.id))
+            )
+        } else {
+            throw new HttpException("O fornecedor é obrigatório!", HttpStatus.BAD_REQUEST);
+        }
+
+        // INSERT INTO tb_produtos (nome, preco, foto, estoque, data_validade, categoriaId?, fornecedorId?) VALUES (?, ?, ?, ?, ?, ?, ?);
         return await this.produtoRepository.save(produto);
     }
 
@@ -115,11 +161,22 @@ export class ProdutoService {
         }
 
         // Checa se o Produto existe
-        await this.findById(produto.id);
+        const produtoAtual = await this.findById(produto.id);
 
         // Checa se foi passado id de Categoria e se a Categoria do Produto existe
         if (produto.categoria?.id) {
             await this.categoriaService.findById(produto.categoria.id);
+        } else {
+            produto.categoria = produtoAtual.categoria; // Mantém a categoria atual se não for passada uma nova
+        }
+
+        // Checa o fornecedor do produto e se o fornecedor existe
+        if (produto.fornecedores?.length > 0) {
+            produto.fornecedores = await Promise.all(
+                produto.fornecedores.map(fornecedor => this.fornecedorService.findById(fornecedor.id))
+            )
+        } else {
+            produto.fornecedores = produtoAtual.fornecedores;
         }
 
         // UPDATE tb_produtos
@@ -129,7 +186,10 @@ export class ProdutoService {
         // estoque = ?
         // data_validade = ?
         // categoriaId? = ?
+        // fornecedorId? = ?
         // WHERE id = ?
+
+
         return await this.produtoRepository.save(produto);
     }
 

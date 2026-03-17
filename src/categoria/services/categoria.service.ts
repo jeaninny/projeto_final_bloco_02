@@ -70,7 +70,7 @@ export class CategoriaService {
     }
 
     async create(categoria: Categoria): Promise<Categoria> {
-        // INSERT INTO tb_categorias (tipo) VALUES (?);
+        // INSERT INTO tb_categorias (nome, descricao) VALUES (?, ?);
 
         return await this.categoriaRepository.save(categoria);
     }
@@ -84,7 +84,8 @@ export class CategoriaService {
         await this.findById(categoria.id);
 
         // UPDATE tb_categorias
-        // SET tipo = ? 
+        // SET nome = ? 
+        // SET descricao = ?
         // WHERE id = ?;   
         return await this.categoriaRepository.save(categoria);
     }
