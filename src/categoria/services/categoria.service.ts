@@ -14,6 +14,9 @@ export class CategoriaService {
     async findAll(): Promise<Categoria[]> {
         // SELECT * FROM tb_categorias
         return this.categoriaRepository.find({
+            relations: {
+                produtos: true
+            }
         });
     }
 
@@ -23,6 +26,9 @@ export class CategoriaService {
         const categoria = await this.categoriaRepository.findOne({
             where: {
                 id
+            },
+            relations: {
+                produtos: true
             }
         });
         if (!categoria) {
@@ -36,16 +42,22 @@ export class CategoriaService {
         return this.categoriaRepository.find({
             where: {
                 nome: ILike(`%${nome}%`)
+            },
+            relations: {
+                produtos: true
             }
         })
     }
 
-        async findAllByDescricao(descricao: string): Promise<Categoria[]> {
+    async findAllByDescricao(descricao: string): Promise<Categoria[]> {
         // SELECT * FROM tb_categorias WHERE descricao LIKE '%?%'
         return this.categoriaRepository.find({
             where: {
                 descricao: ILike(`%${descricao}%`),
             },
+            relations: {
+                produtos: true
+            }
         })
     }
 

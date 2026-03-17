@@ -1,6 +1,7 @@
 import { Transform, TransformFnParams } from "class-transformer";
 import { IsNotEmpty, Length } from "class-validator";
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Produto } from "../../produto/entities/produto.entity";
 
 @Entity({ name: "tb_categorias" }) // CREATE TABLE tb_categorias;
 export class Categoria {
@@ -19,5 +20,8 @@ export class Categoria {
     @Length(2, 255, { message: "A Descrição deve ter entre 2 e 255 caracteres" })
     @Column({ length: 255, nullable: false }) //VARCHAR(100) NOT NULL
     descricao: string;
+
+    @OneToMany(() => Produto, (produto) => produto.categoria)
+    produtos: Produto[]; // Array de retorno
 
 }
