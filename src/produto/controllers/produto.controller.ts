@@ -15,6 +15,13 @@ export class ProdutoController {
         return this.produtoService.findAll();
     }
 
+    // CONSULTA EXTRA 1: Produtos fora da validade
+    @Get("/vencidos")
+    @HttpCode(HttpStatus.OK)
+    findAllExpiredProducts(): Promise<Produto[]> {
+        return this.produtoService.findAllExpiredProducts();
+    }
+
     @Get("/:id")
     @HttpCode(HttpStatus.OK)
     findById(@Param("id", ParseIntPipe) id: number): Promise<Produto> {
@@ -25,6 +32,21 @@ export class ProdutoController {
     @HttpCode(HttpStatus.OK)
     findAllByNome(@Param("nome") nome: string): Promise<Produto[]> {
         return this.produtoService.findAllByNome(nome);
+    }
+
+
+    // CONSULTA EXTRA 2: Produtos acima ou igual a determinado preço
+    @Get("/preco_maior/:preco")
+    @HttpCode(HttpStatus.OK)
+    findAllByPrecoMin(@Param("preco", ParseFloatPipe) preco: number): Promise<Produto[]> {
+        return this.produtoService.findAllByPrecoMin(preco);
+    }
+
+    // CONSULTA EXTRA 3: Produtos abaixo ou igual a determinado preço
+    @Get("/preco_menor/:preco")
+    @HttpCode(HttpStatus.OK)
+    findAllByPrecoMax(@Param("preco", ParseFloatPipe) preco: number): Promise<Produto[]> {
+        return this.produtoService.findAllByPrecoMax(preco);
     }
 
     @Post()

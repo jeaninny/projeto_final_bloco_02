@@ -61,6 +61,14 @@ export class CategoriaService {
         })
     }
 
+    // CONSULTA EXTRA EM CATEGORIA
+    // Retorna um inner join para exibir apenas as categorias com produtos vinculados
+    async findAllComProdutos(): Promise<Categoria[]> {
+        return this.categoriaRepository.createQueryBuilder("categoria")
+            .innerJoinAndSelect("categoria.produtos", "produto")
+            .getMany();
+    }
+
     async create(categoria: Categoria): Promise<Categoria> {
         // INSERT INTO tb_categorias (tipo) VALUES (?);
 

@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Produto } from "../entities/produto.entity";
-import { DeleteResult, ILike, Repository } from "typeorm";
+import { DeleteResult, ILike, LessThan, LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
 import { CategoriaService } from "../../categoria/services/categoria.service";
 
 @Injectable()
@@ -49,6 +49,50 @@ export class ProdutoService {
             },
             relations: {
                 categoria: true
+            }
+        })
+    }
+
+    // CONSULTA EXTRA 1: Produtos fora da validade
+
+    async findAllExpiredProducts(): Promise<Produto[]> {
+        // SELECT * FROM tb_produtos WHERE data_validade < data_atual
+
+        return this.produtoRepository.find({
+            where: {
+                data_validade: LessThan(new Date()),
+            },
+            order: {
+                data_validade: "ASC", // Ordena pelos produtos vencidos há mais tempo
+            }
+        })
+    }
+
+    // CONSULTA EXTRA 2: Produtos acima ou igual a determinado preço
+
+    async findAllByPrecoMin(preco: number): Promise<Produto[]> {
+        // SELECT * FROM tb_produtos WHERE preco >= ?
+
+        return this.produtoRepository.find({
+            where: {
+                preco: MoreThanOrEqual(preco),
+            },
+            order: {
+                preco: "ASC", // Ordena em ordem crescente de preco
+            }
+        })
+    }
+
+    // CONSULTA EXTRA 3: Produtos abaixo ou igual a determinado preço
+
+    async findAllByPrecoMax(preco: number): Promise<Produto[]> {
+        // SELECT * FROM tb_produtos WHERE preco <= ?
+        return this.produtoRepository.find({
+            where: {
+                preco: LessThanOrEqual(preco),
+            },
+            order: {
+                preco: "DESC", // Ordena em ordem decrescente de preco
             }
         })
     }
