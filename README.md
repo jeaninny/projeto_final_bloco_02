@@ -1,98 +1,338 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# 🏥 Projeto Farmácia — Backend com NestJS
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+<br />
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+<div align="center">
+    <img src="https://i.imgur.com/O6PILGE.png" title="source: imgur.com" /> 
+</div>
 
-## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
-## Project setup
 
-```bash
-$ npm install
+<div align="center">
+  <img src="https://img.shields.io/github/languages/top/jeaninny/farmacia-generation?style=flat-square" />
+  <img src="https://img.shields.io/github/repo-size/jeaninny/farmacia-generation?style=flat-square" />
+  <img src="https://img.shields.io/github/languages/count/jeaninny/farmacia-generation?style=flat-square" />
+  <img src="https://img.shields.io/github/last-commit/jeaninny/farmacia-generation?style=flat-square" />
+  <img src="https://img.shields.io/github/issues/jeaninny/farmacia-generation?style=flat-square" />
+  <img src="https://img.shields.io/github/issues-pr/jeaninny/farmacia-generation?style=flat-square" />
+  <img src="https://img.shields.io/badge/status-construção-yellow" alt="Status: Em Construção">
+
+
+## Descrição
+
+
+O **Projeto Farmácia** é uma API **backend** desenvolvida com **NestJS** que gerencia produtos, categorias e fornecedores de uma farmácia, permitindo o controle de:
+
+- produtos
+- categorias
+- fornecedores
+
+------
+
+## Sobre esta API
+
+A API foi desenvolvida utilizando **Node.js**, **NestJS** e **TypeScript**, seguindo princípios de:
+
+- Arquitetura modular do NestJS
+- Separação clara entre camadas (Controller, Service, Entity)
+- Validação e integridade de dados
+- Modelagem relacional com TypeORM
+
+A aplicação disponibiliza endpoints para gerenciamento dos recursos:
+
+- **Categoria**
+- **Produto**
+- **Fornecedor**
+
+------
+
+### Principais funcionalidades da API
+
+
+1. Gerenciamento de categorias para classificação dos produtos
+2. Criação, edição, listagem e exclusão de produtos
+3. Cadastro e gerenciamento de fornecedores
+4. Relacionamento entre produtos, categorias e fornecedores
+5. Consulta de produtos por nome, estoque, validade e faixa de preço
+
+------
+
+## Diagrama de Classes
+
+O diagrama abaixo representa a estrutura lógica das entidades da aplicação e seus relacionamentos dentro da API.
+
+```mermaid
+classDiagram
+
+class Produto {
+  id : number
+  nome : string
+  preco : number
+  foto : string
+  estoque : number
+  data_validade : Date
+}
+
+class Categoria {
+  id : number
+  nome : string
+  descricao : string
+}
+
+class Fornecedor {
+  id : number
+  nome : string
+  cnpj : string
+  telefone : string
+  email : string
+}
+
+Categoria --> Produto : classifica
+Produto "*" --> "*" Fornecedor : fornece
 ```
 
-## Compile and run the project
+------
 
-```bash
-# development
-$ npm run start
+## Diagrama Entidade-Relacionamento (DER)
 
-# watch mode
-$ npm run start:dev
+O DER representa como os dados estão organizados no banco relacional e como as entidades se relacionam.
 
-# production mode
-$ npm run start:prod
+```mermaid
+erDiagram
+
+tb_categorias ||--o{ tb_produtos : classifica
+tb_produtos }o--o{ tb_fornecedores : fornece
+
+tb_categorias {
+  int id PK
+  varchar nome
+  varchar descricao
+}
+
+tb_produtos {
+  int id PK
+  varchar nome
+  decimal preco
+  varchar foto
+  int estoque
+  date data_validade
+  int categoria_id FK
+}
+
+tb_fornecedores {
+  int id PK
+  varchar nome
+  varchar cnpj
+  varchar telefone
+  varchar email
+}
+
+tb_produtos_tb_fornecedores {
+  int produto_id FK
+  int fornecedor_id FK
+}
 ```
 
-## Run tests
+------
+
+## Tecnologias Utilizadas
+
+| Item               | Descrição                         |
+| ------------------ | --------------------------------- |
+| **Runtime**        | Node.js                           |
+| **Linguagem**      | TypeScript                        |
+| **Framework**      | NestJS                            |
+| **Arquitetura**    | Modular + REST                    |
+| **ORM**            | TypeORM                           |
+| **Banco de Dados** | MySQL                             |
+| **Validação**      | class-validator + class-transform |
+
+------
+
+## Arquitetura do Projeto
+
+O projeto foi desenvolvido utilizando a arquitetura modular proposta pelo **NestJS**, promovendo organização, escalabilidade e facilidade de manutenção do código.
+
+Cada domínio da aplicação é isolado em um módulo próprio, contendo suas responsabilidades bem definidas:
+
+* **Controller** → recebe e trata requisições HTTP
+* **Service** → contém as regras de negócio
+* **Entity** → representa as tabelas do banco de dados
+* **Repository/ORM** → comunicação com o banco (via TypeORM)
+
+Essa separação facilita testes, evolução do sistema e reutilização de código.
+
+---
+
+## Estrutura de Pastas
+
+A organização segue o padrão recomendado pelo NestJS:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+📦src
+ ┣ 📂categoria
+ ┣ 📂produto
+ ┣ 📂fornecedor
+ ┣ 📜app.module.ts
+ ┣ 📜main.ts
 ```
 
-## Deployment
+### Organização por módulo
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Exemplo:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+📦produto
+ ┣ 📂controllers
+ ┣ 📂services
+ ┣ 📂entities
+ ┗ 📜produto.module.ts
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Esse padrão permite crescimento do sistema sem acoplamento excessivo entre funcionalidades.
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## Validação de Dados
 
-## Support
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+A aplicação utiliza:
 
-## Stay in touch
+* `class-validator`
+* `class-transformer`
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+para garantir integridade dos dados recebidos pela API.
 
-## License
+Exemplo conceitual:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+* Campos obrigatórios são verificados automaticamente
+* Tipos inválidos são rejeitados antes da regra de negócio
+* Respostas de erro seguem padrão HTTP
+
+Isso reduz erros e aumenta a confiabilidade da API.
+
+---
+
+## Boas Práticas Aplicadas
+
+Durante o desenvolvimento foram aplicados conceitos utilizados em projetos reais:
+
+* Organização modular do NestJS
+* Separação entre controller e regras de negócio
+* Tipagem forte com TypeScript
+* Padronização REST
+* Estrutura preparada para escalabilidade
+
+---
+
+## Diferenciais Técnicos
+
+Este projeto demonstra competências importantes para desenvolvimento backend moderno:
+
+✅ Construção de API REST com NestJS
+✅ Arquitetura modular escalável
+✅ Modelagem relacional (Categoria 1:N Produto e Produto N:N Fornecedor)
+✅ Filtros avançados de produtos (estoque, validade e preço)
+✅ Regras de negócio aplicadas no backend (ex: fornecedor obrigatório)
+✅ Integração com banco de dados MySQL via ORM
+✅ Validação automática de dados
+✅ Uso profissional de TypeScript no backend
+
+---
+
+## Requisitos
+
+Para executar o projeto localmente:
+
+- Node.js 18+
+- npm
+- MySQL
+- Insomnia
+
+------
+
+## Como Executar o Projeto
+
+
+
+### Clonando o repositório
+
+```bash
+git clone https://github.com/jeaninny/farmacia-generation
+cd farmacia-generation
+```
+
+------
+
+### Instalando as dependências
+
+```bash
+npm install
+```
+
+------
+
+### Executando a aplicação
+
+```bash
+npm run start:dev
+```
+
+A API será iniciada em:
+
+```
+http://localhost:4000
+```
+
+------
+
+
+## Executando os Testes
+
+Para rodar os testes automatizados:
+
+```bash
+npm run test
+```
+
+------
+
+## Implementações Futuras
+
+
+* Paginação de resultados
+* Upload de imagens
+* Controle de estoque com movimentações
+
+------
+
+## Contribuição
+
+Sugestões, melhorias e pull requests são bem-vindos.
+
+Você pode contribuir com:
+
+- Melhorias arquiteturais
+- Refatorações
+- Testes automatizados
+- Documentação
+
+------
+
+## Licença
+
+Este projeto está sob licença **MIT** — livre para uso educacional e profissional.
+
+------
+
+## Autor
+
+**Jeaninny Teixeira - Desenvolvedora FullStack**
+
+🔗 **GitHub:** https://github.com/jeaninny
+
+🔗 **LinkedIn:** https://www.linkedin.com/in/jeaninnyteixeira
+
+Projeto desenvolvido para **aprendizado contínuo**, **demonstração técnica** e **portfólio profissional**.
