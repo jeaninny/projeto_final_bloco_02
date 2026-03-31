@@ -18,6 +18,10 @@
   <img src="https://img.shields.io/github/issues-pr/jeaninny/farmacia-generation?style=flat-square" />
   <img src="https://img.shields.io/badge/status-construção-yellow" alt="Status: Em Construção">
 
+</div>
+
+<br />
+
 
 ## Descrição
 
